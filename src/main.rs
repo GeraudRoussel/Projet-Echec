@@ -7,42 +7,17 @@ const REINE: i32 = 5 ;
 const ROI: i32 = 6 ;
 const SYMBOLES: [char; 7] = ['.', 'p', 't', 'c', 'f', 'q', 'k'] ;
 
+mod board;
+
+
+
+
 fn main() {
     afficher(&plateau_init());
     let plateau = plateau_init;
     afficher_jouable(&jouable(&plateau(), (7,1)));
 }
 
-fn plateau_init()-> [[[i32;2]; 8]; 8]  {
-    let mut plateau = [[[VIDE,1];8];8];
-    for i in 0..8 {
-        plateau[1][i]=[PION,1];
-        plateau[6][i]=[PION,2];
-    }
-    plateau[0][0]=[TOUR,1];
-    plateau[0][7]=[TOUR,1];
-    plateau[7][0]=[TOUR,2];
-    plateau[7][7]=[TOUR,2];
-    plateau[0][1]=[CAVALIER,1];
-    plateau[0][6]=[CAVALIER,1];
-    plateau[7][1]=[CAVALIER,2];
-    plateau[7][6]=[CAVALIER,2];
-    plateau[0][2]=[FOU,1];
-    plateau[0][5]=[FOU,1];
-    plateau[7][2]=[FOU,2];
-    plateau[7][5]=[FOU,2];
-    plateau[0][3]=[REINE,1];
-    plateau[0][4]=[ROI,1];
-    plateau[7][3]=[REINE,2];
-    plateau[7][4]=[ROI,2];
-    plateau
-    }
-
-fn deplacement(plateau: &mut [[[i32;2];8];8],depart:(usize,usize),arrivee:(usize,usize)) {
-    let piece:[i32;2]=plateau[depart.0][depart.1];
-    plateau[depart.0][depart.1]=[VIDE,1];
-    plateau[arrivee.0][arrivee.1]=piece;
-}
 
 // Conditions :
 // 1. Déplacement autorisé par les capacités de la pièce sans passer à travers des pièces
