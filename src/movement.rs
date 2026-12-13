@@ -1,4 +1,4 @@
-use crate::board::{Board, Joueur::{self, *}, Piece, Piecetype::*, est_dans_plateau};
+use crate::board::{Board, Joueur::{self, *}, Piece, Piecetype::*, est_dans_plateau, somme_plateau_bool};
 
 
 
@@ -13,9 +13,9 @@ impl Board {
         
             match p.piece {
         
-                Piecetype::Roi => tab,
+                Piecetype::Roi => self.coups_roi(pos, p.joueur),
         
-                Piecetype::Cavalier => self.coups_cav(pos, joueur),
+                Piecetype::Cavalier => self.coups_cav(pos, p.joueur),
                 
                 Piecetype::Dame=> tab,
                 Piecetype::Fou=> tab,
@@ -29,6 +29,38 @@ impl Board {
          
         }
 
+        pub fn compte_coup_possible(&self) -> i32 {
+            let mut compteur= 0 ;
+            for i in 0..8 {
+                for j in 0..8 {
+                    compteur = compteur + somme_plateau_bool(self.coups_possibles((i as usize, j as usize)))
+                }
+            }
+            compteur
+        }
+
+
+        pub fn coups_roi(&self, pos: (usize,usize), joueur : Joueur ) -> [[bool;8];8] {
+            
+            let mut tab = [[false ;8];8] ;
+            let (l,c)= (pos.0 as i32, pos.1 as i32) ;
+            // On liste les coups possibles
+            let arr = [(l+1,c),(l+1,c+1),(l+1,c-1),(l-1,c),(l-1,c+1),(l-1,c-1),(l,c+1),(l,c-1)] ;
+
+            for (i,j) in arr { // puis on itère pour voir lesquels sont jouables
+
+                    if est_dans_plateau((i,j)) { 
+                    
+                       match self.plateau[i as usize][j as usize] {
+                        None => tab[i as usize][j as usize] = true,
+                        Some(q) if q.joueur != joueur => tab[i as usize][j as usize] = true,
+                        Some(_) => {}
+                       }                        
+                    }
+                }
+                tab 
+        }
+
 
         pub fn coups_cav(&self, pos: (usize,usize), joueur : Joueur ) -> [[bool;8];8] {
             
@@ -40,7 +72,9 @@ impl Board {
 
                 // puis on itère pour voir lesquellessont jouables
                 for (i,j) in arr {
+
                     if est_dans_plateau((i,j)) { 
+                    
                        match self.plateau[i as usize][j as usize] {
                         None => tab[i as usize][j as usize] = true,
                         Some(q) if q.joueur != joueur => tab[i as usize][j as usize] = true,

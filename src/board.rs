@@ -75,3 +75,15 @@ impl Board {
 pub fn est_dans_plateau((l,c):(i32,i32)) -> bool {
     (0..8).contains(&l) && (0..8).contains(&c)
 }
+
+pub fn somme_plateau_bool(tab:[[bool;8];8]) -> i32 {
+    let mut compteur = 0;
+    for i in 0..8 {
+        for j in 0..8 {
+            if tab[i as usize][j as usize]==true {
+                compteur = compteur+1
+            }
+        }
+    }
+    compteur
+}
