@@ -72,6 +72,6 @@ impl Board {
 
 }
 
-pub fn est_dans_plateau((l,c):(u8,u8)) -> bool {
+pub fn est_dans_plateau((l,c):(i32,i32)) -> bool {
     (0..8).contains(&l) && (0..8).contains(&c)
 }
