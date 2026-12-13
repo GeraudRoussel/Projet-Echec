@@ -1,21 +1,12 @@
-const VIDE : i32 = 0 ;
-const PION: i32 = 1 ;
-const TOUR : i32 = 2 ;
-const CAVALIER: i32 = 3 ;
-const FOU: i32 = 4 ;
-const REINE: i32 = 5 ;
-const ROI: i32 = 6 ;
-const SYMBOLES: [char; 7] = ['.', 'p', 't', 'c', 'f', 'q', 'k'] ;
 
 mod board;
 
+mod movement;
 
 
 
 fn main() {
-    afficher(&plateau_init());
-    let plateau = plateau_init;
-    afficher_jouable(&jouable(&plateau(), (7,1)));
+    let p = board::board_init() ;
 }
 
 
@@ -25,6 +16,8 @@ fn main() {
 // 3. Ne pas se mettre en échec
 // 4. Ne pas sortir du plateau
 
+
+"""
 fn est_dans_plateau((l,c):(i32,i32)) -> bool {
     (0..8).contains(&l) && (0..8).contains(&c)
 }
@@ -73,7 +66,7 @@ fn afficher(plateau: &[[[i32; 2]; 8]; 8]) {
             texte.push(symbole(case[0], case[1]));
             texte.push(' ');
         }
-        println!("{}", texte);
+        println!(, texte);
     }
 }
 
@@ -85,8 +78,9 @@ fn symbole(piece: i32, joueur: i32) -> char {
 fn afficher_jouable(jouable: &[[bool; 8]; 8]) {
     for ligne in jouable {
         for b in ligne {
-            print!("{} ", if *b { 1 } else { 0 });
+            print!(, if *b { 1 } else { 0 });
         }
         println!();
     }
 }
+"""
