@@ -1,3 +1,5 @@
+ 
+
 #[derive(Debug,Clone,Copy,PartialEq)]
 pub enum Joueur {
     Blanc,
@@ -68,6 +70,38 @@ impl Board {
         self.plateau[arrivee.0][arrivee.1] = piece ;
     }
 
+    pub fn jouer(&mut self, dep  :(usize,usize), arr : (usize,usize)) -> Result<(), &'static str> {
+        
+        let (l,c) = (dep.0 as i32, dep.1 as i32);
+        let (i,j) = (arr.0 as i32, arr.1 as i32);
+
+        if est_dans_plateau((l,c)) && est_dans_plateau((i,j)) {// on vérifie que les coups sont dans le plateau
+
+            if let Some(p) = self.plateau[dep.0][dep.1] { // on vérifie qu'on joue bien une pièce 
+
+                if p.joueur == self.is_playing { //on vérifie le joueur 
+
+                    if self.coups_possibles(dep)[arr.0][arr.1] { //on vérifie la faisabilité du coup
+                        self.deplacement(dep, arr) ;
+                        self.is_playing = anti_j(self.is_playing) ;
+                        self.coup += 1;
+                        Ok(())                    
+                    }
+                    else {
+                        Err("Ce coup là n'est pas légal !")
+                    }
+                }
+                else {
+                    Err("Vous ne pouvez pas jouer une pièce de l'adversaire !")
+                }}
+            else {
+            Err("Il n'y a pas de pièce jouable ici")
+            }
+        }
+        else {
+            Err("Les coups joués doivent être dans le plateau")
+        }        
+    }
 
 
 }
