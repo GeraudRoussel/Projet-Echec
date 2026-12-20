@@ -19,7 +19,8 @@ pub fn str_to_couple(s : &str)-> Option<(usize,usize)> {
             'e' => c=4 as usize,
             'f' => c=5 as usize,
             'g' => c=6 as usize,
-            'h' => c=7 as usize
+            'h' => c=7 as usize,
+            _ => c=8 as usize 
         }
         if let Some(n) = chiffre.to_digit(10) {
             if !(1..9).contains(&n) {
@@ -37,13 +38,13 @@ pub fn str_to_couple(s : &str)-> Option<(usize,usize)> {
 }
 
 pub fn lire_coup(s :&str) -> Option<((usize,usize),(usize,usize))> {
-    let coup = s.split_whitespace() ;
+    let mut coup = s.split_whitespace() ;
     let dep = str_to_couple(coup.next()?)?;
     let arr = str_to_couple(coup.next()?)?;
     if coup.next().is_some() {
         None
     }
     else {
-        Some(dep,arr)
+        Some((dep,arr))
     }
 }
