@@ -29,14 +29,18 @@ impl Board {
          
     }
 
-    pub fn compte_coup_possible(&self) -> i32 {
+    pub fn compte_coup_possible(&self, joueur : Joueur) {
             let mut compteur= 0 ;
             for i in 0..8 {
                 for j in 0..8 {
-                    compteur = compteur + somme_plateau_bool(self.coups_possibles((i as usize, j as usize)))
+                    if let Some(p) = self.plateau[i as usize][j as usize] {
+                        if p.joueur == joueur {
+                            compteur = compteur + somme_plateau_bool(self.coups_possibles((i as usize, j as usize)))
+                        }
+                    }
                 }
             }
-            compteur
+            println!("Les {:?}s peuvent jouer {} coups !", joueur, compteur)
         }
 
 

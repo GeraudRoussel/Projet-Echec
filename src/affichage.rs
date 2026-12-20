@@ -10,7 +10,7 @@ pub fn symbole(case : Option<Piece>) -> char {
                     match p.piece {
                         Roi => 'K',
                         Dame => 'Q',
-                        Tour => 'T',
+                        Tour => 'R',
                         Pion => 'P',
                         Cavalier => 'N',
                         Fou => 'B'
@@ -20,7 +20,7 @@ pub fn symbole(case : Option<Piece>) -> char {
                     match p.piece {
                         Roi => 'k',
                         Dame => 'q',
-                        Tour => 't',
+                        Tour => 'r',
                         Pion => 'p',
                         Cavalier => 'n',
                         Fou => 'b'
@@ -46,4 +46,5 @@ impl Board {
         }
         println!("   a b c d e f g h  ");
     }
+
 }

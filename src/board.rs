@@ -1,3 +1,5 @@
+use crate::board;
+
 
 #[derive(Debug,Clone,Copy,PartialEq)]
 pub enum Joueur {
@@ -42,7 +44,7 @@ pub fn car_to_piece(ch : char) -> Result<Piecetype, &'static str>  {
         'p' => Ok(Piecetype::Pion),
         'n' => Ok(Piecetype::Cavalier),
         'b' => Ok(Piecetype::Fou),
-        't' => Ok(Piecetype::Tour),
+        'r' => Ok(Piecetype::Tour),
         _ => Err("Ce n'est pas  une piece")
     }
 }
@@ -50,7 +52,7 @@ pub fn car_to_piece(ch : char) -> Result<Piecetype, &'static str>  {
 
 
 
-pub fn fen_create(fen : &str) -> Result<Board, &'static str> {
+pub fn from_fen(fen : &str) -> Result<Board, &'static str> {
   let champs : Vec<&str> = fen.split_whitespace().collect() ;
     if champs.len() == 6 {
         let rangs : Vec<&str> = champs[0].split('/').collect() ;
@@ -130,7 +132,7 @@ pub fn fen_create(fen : &str) -> Result<Board, &'static str> {
     }
 }
 
-
+//pub fn to_fen(board : Board) -> &str {}
 
 
 
