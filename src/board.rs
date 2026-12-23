@@ -162,47 +162,128 @@ pub fn board_init() -> Board {
 
 
 impl Board {
-    pub fn deplacement(&mut self, depart :(usize,usize),arrivee:(usize,usize)) {
+
+    pub fn deplacement(&mut self, depart :(usize,usize),arrivee:(usize,usize), promotion : Piecetype) {
         let piece = self.plateau[depart.0][depart.1] ;
         self.plateau[depart.0][depart.1] = None ;
         self.plateau[arrivee.0][arrivee.1] = piece ;
+        if let Some(p) = self.plateau[arrivee.0][arrivee.1] {
+            if p.piece == Piecetype::Pion {
+                match (arrivee.0,p.joueur) {
+            (7,Joueur::Blanc) => self.plateau[arrivee.0][arrivee.1] = Some(Piece {piece : promotion , joueur : Joueur::Blanc}),
+            (0,Joueur::Noir) => self.plateau[arrivee.0][arrivee.1] = Some(Piece {piece : promotion , joueur : Joueur::Noir}),
+            _ => {}
+        }
+            }
+        }
     }
 
-    pub fn jouer(&mut self, dep  :(usize,usize), arr : (usize,usize)) -> Result<(), &'static str> {
-        
+    pub fn est_promotion(&self,dep  :(usize,usize),arr : (usize,usize)) -> bool {
+        if let Some(p) = self.plateau[dep.0][dep.1] {
+            if p.piece == Piecetype::Pion {
+                match (arr.0,p.joueur) {
+            (7,Joueur::Blanc) => true,
+            (0,Joueur::Noir) => true,
+            _ => false
+                }
+            }
+            else {false }
+        }
+        else { false }
+    } 
+
+    pub fn jouer(&mut self, dep  :(usize,usize), arr : (usize,usize), promotion : Piecetype) -> Result<(), &'static str> {
+
+        match self.coup_legal(dep, arr) {
+            Err(msg) => return Err(msg),
+            Ok(()) => {
+                self.deplacement(dep, arr, promotion);
+                self.is_playing = anti_j(self.is_playing) ;
+                self.coup += 1;
+                Ok(())
+            }
+        }  
+    }
+
+    pub fn coup_legal(&self, dep  :(usize,usize), arr : (usize,usize)) -> Result<(), &'static str> {
+
         let (l,c) = (dep.0 as i32, dep.1 as i32);
         let (i,j) = (arr.0 as i32, arr.1 as i32);
 
-        if est_dans_plateau((l,c)) && est_dans_plateau((i,j)) {// on vérifie que les coups sont dans le plateau
+        if !est_dans_plateau((l,c)) || !est_dans_plateau((i,j)) {return Err("Les coups joués doivent être dans le plateau")}
+        // on vérifie que les coups sont dans le plateau
 
-            if let Some(p) = self.plateau[dep.0][dep.1] { // on vérifie qu'on joue bien une pièce 
+        let Some(p) = self.plateau[dep.0][dep.1] else {return Err("Il n'y a pas de pièce jouable ici") } ;
+        // on vérifie qu'on joue bien une pièce 
 
-                if p.joueur == self.is_playing { //on vérifie le joueur 
+        if p.joueur != self.is_playing {return Err("Vous ne pouvez pas jouer une pièce de l'adversaire !")}
+        //on vérifie le joueur 
 
-                    if self.coups_possibles(dep)[arr.0][arr.1] { //on vérifie la faisabilité du coup
-                        self.deplacement(dep, arr) ;
-                        self.is_playing = anti_j(self.is_playing) ;
-                        self.coup += 1;
-                        Ok(())                    
-                    }
-                    else {
-                        Err("Ce coup là n'est pas légal !")
-                    }
-                }
-                else {
-                    Err("Vous ne pouvez pas jouer une pièce de l'adversaire !")
-                }}
-            else {
-            Err("Il n'y a pas de pièce jouable ici")
-            }
-        }
-        else {
-            Err("Les coups joués doivent être dans le plateau")
-        }        
+        if !self.coups_possibles(dep)[arr.0][arr.1] {return Err("Ce coup là n'est pas légal !") }
+        //on vérifie la faisabilité du coup
+
+        let mut copie= *self; 
+        copie.deplacement(dep, arr, Piecetype::Dame) ;
+
+        if copie.est_en_echec(p.joueur) {return Err("Le roi se trouverait en échec !")}
+        // on vérifie que le roi n'est pas en échec
+
+        Ok(())
     }
 
+    pub fn a_coup_legal(&self) -> bool {
+        for l in 0..8 {
+            for c in 0..8 {
+                
+                if let Some(p) = self.plateau[l][c] {                
+                    if p.joueur == self.is_playing {
+                        let coup = self.coups_possibles((l,c)) ;
 
+                        for i in 0..8 {
+                            for j in 0..8 {
+                                
+                                if coup[i][j] && self.coup_legal((l,c), (i,j)).is_ok() {
+                                    return true
+                                }
+                            }
+                        }
+                    
+                    }
+                }
+            }
+        }
+        false 
+    } 
+
+    pub fn trouver_roi(&self, joueur : Joueur) -> Result<(usize,usize), &'static str> {
+        for l in 0..8 {
+            for c in 0..8 {
+                match self.plateau[l as usize][c as usize] {
+                    None => {}
+                    Some(p ) if p.piece == Piecetype::Roi && p.joueur == joueur => return Ok((l as usize,c as usize)),
+                    Some(_) => {}
+                }
+            }
+        }
+        Err("Il n'y a pas de roi de cette couleur sur ce plateau, cette partie est déja finie ou plus valide")
+    }
+
+    pub fn est_en_echec(&self, joueur : Joueur) -> bool {
+        let Ok(roi) = self.trouver_roi(joueur) else { return false} ;
+        for l in 0..8 {
+            for c in 0..8 {
+                if let Some(p)= self.plateau[l][c] {
+                    if p.joueur == anti_j(joueur) && self.coups_possibles((l,c))[roi.0][roi.1] {
+                        return true 
+                    }
+                }
+            }
+        }
+    false 
+    }
 }
+
+
 
 pub fn est_dans_plateau((l,c):(i32,i32)) -> bool {
     (0..8).contains(&l) && (0..8).contains(&c)
