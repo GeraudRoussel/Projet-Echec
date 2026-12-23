@@ -4,7 +4,6 @@ use crate::board::{Board, Joueur::{self}, Piecetype::*, est_dans_plateau, somme_
 
 impl Board {
 
-
     pub fn coups_possibles(&self, pos :(usize,usize))-> [[bool;8];8]{
         
         let tab = [[false;8];8];
@@ -17,9 +16,12 @@ impl Board {
         
                 Cavalier => self.coups_cav(pos, p.joueur),
                 
-                Dame=> tab,
-                Fou=> tab,
-                Tour => tab,
+                Dame=> self.coups_dame(pos, p.joueur),
+
+                Fou=> self.coups_fou(pos, p.joueur),
+                
+                Tour => self.coups_tour(pos, p.joueur),
+                
                 Pion => self.coups_pion(pos, p.joueur),
             }
         }
@@ -43,6 +45,39 @@ impl Board {
             println!("Les {:?}s peuvent jouer {} coups !", joueur, compteur)
         }
 
+    pub fn glisser(&self, pos :(usize,usize), joueur : Joueur, direction : &[(i32, i32)]) -> [[bool;8];8] {
+        let mut tab = [[false;8];8];
+        for &(dl,dc) in direction {
+            let mut l = pos.0 as i32;
+            let mut c = pos.1 as i32;
+            loop {
+                l = l + dl ;
+                c = c +dc ;
+                if !est_dans_plateau((l,c)) {break}
+                match self.plateau[l as usize][c as usize] {
+                    None => {tab[l as usize][c as usize] = true ; continue}
+                    Some(p) if p.joueur == joueur => {break}
+                    Some(_) => {tab[l as usize][c as usize] = true ; break}
+                }
+            }
+        }
+        tab
+    }
+
+    pub fn coups_fou(&self, pos :(usize,usize), joueur : Joueur) -> [[bool;8];8] {
+        let diag: [(i32, i32); 4]  = [(1,1),(-1,1),(1,-1),(-1,-1)] ;
+        self.glisser(pos, joueur,&diag)
+    }
+
+    pub fn coups_tour(&self, pos :(usize,usize), joueur : Joueur) -> [[bool;8];8] {
+        let droites: [(i32, i32); 4] = [(1,0),(0,1),(-1,0),(0,-1)] ;
+        self.glisser(pos, joueur, &droites)
+    }
+
+    pub fn coups_dame(&self, pos :(usize,usize), joueur : Joueur) -> [[bool;8];8] {
+        let diag_droites: [(i32, i32); 8] = [(1,1),(-1,1),(1,-1),(-1,-1),(1,0),(0,1),(-1,0),(0,-1)] ;
+        self.glisser(pos, joueur, &diag_droites)
+    }
 
     pub fn coups_roi(&self, pos: (usize,usize), joueur : Joueur ) -> [[bool;8];8] {
         

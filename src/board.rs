@@ -1,5 +1,3 @@
-use crate::board;
-
 
 #[derive(Debug,Clone,Copy,PartialEq)]
 pub enum Joueur {
