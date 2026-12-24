@@ -2,33 +2,21 @@ use crate::board::{Board, Joueur::*, Piece, Piecetype::*};
 
 
 pub fn symbole(case : Option<Piece>) -> char {
-    match case {
-        None => '.',
-        Some(p) => {
-            match p.joueur {
-                Blanc => {
-                    match p.piece {
-                        Roi => 'K',
-                        Dame => 'Q',
-                        Tour => 'R',
-                        Pion => 'P',
-                        Cavalier => 'N',
-                        Fou => 'B'
-                    }
-                }
-                Noir => {
-                    match p.piece {
-                        Roi => 'k',
-                        Dame => 'q',
-                        Tour => 'r',
-                        Pion => 'p',
-                        Cavalier => 'n',
-                        Fou => 'b'
-                    }
-                }
+    let Some(p) = case else { return '.'} ;
+    let ch = match p.piece {
+                Roi => 'k',
+                Dame => 'q',
+                Pion => 'p',
+                Fou => 'b',
+                Cavalier => 'n',
+                Tour =>  'r'
+            } ;
+            if p.joueur == Blanc {
+                ch.to_ascii_uppercase()
             }
-        }
-    }
+            else {
+                ch
+            }
 }
 
 impl Board {
@@ -45,6 +33,8 @@ impl Board {
             println!("  ");
         }
         println!("   a b c d e f g h  ");
+
     }
 
 }
+

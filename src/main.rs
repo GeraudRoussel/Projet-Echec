@@ -5,10 +5,11 @@ mod movement;
 mod interface;
 
 use std::io::{self, Write} ;
-use crate::board::{board_init,anti_j, Piecetype};
+use crate::board::{Piecetype, anti_j, board_init, from_fen, to_fen};
 use crate::interface::{demander_promotion, lire_coup};
 
 fn main() {
+    /*
     let mut b = board_init();
 
     loop {
@@ -61,5 +62,11 @@ fn main() {
                 }
         }
     }
+    */
+match from_fen(&to_fen(board_init())) {
+    Err(e) => eprint!("{e}"),
+    Ok(b) => b.affichage()
+}
+
 }
 

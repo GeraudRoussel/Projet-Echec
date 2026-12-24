@@ -1,6 +1,6 @@
 use std::io::{self, Write};
 
-use crate::board::{Board, Joueur::*, Piece, Piecetype::{self, *}} ;
+use crate::board::{Piecetype::{self}} ;
 
 pub fn str_to_couple(s : &str)-> Option<(usize,usize)> {  
     let mut case = s.chars() ;
