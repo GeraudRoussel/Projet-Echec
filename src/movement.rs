@@ -169,7 +169,7 @@ impl Board {
 
                             let (i,j) = (i as usize, j as usize) ;
                             match self.plateau[i][j] {
-                                None => {},
+                                None => if Some((i,j))==self.en_passant { tab[i][j]=true },
                                 Some(q) if q.joueur != joueur => tab[i][j] = true, //on peut juste se déplacer en mangeant sur la diag 
                                 Some(_) => {} 
                             }
@@ -196,7 +196,7 @@ impl Board {
 
                             let (i,j) = (i as usize, j as usize) ;
                             match self.plateau[i][j] {
-                                None => {},
+                                None => if Some((i,j))==self.en_passant { tab[i][j]=true },
                                 Some(q) if q.joueur != joueur => tab[i][j] = true, //on peut juste se déplacer en mangeant sur la diag 
                                 Some(_) => {} 
                             }
@@ -243,7 +243,7 @@ impl Board {
 
                             let (i,j) = (i as usize, j as usize) ;
                             match self.plateau[i][j] {
-                                None => {},
+                                None => if Some((i,j))==self.en_passant { tab[i][j]=true },
                                 Some(q) if q.joueur != joueur => tab[i][j] = true, //on peut juste se déplacer en mangeant sur la diag 
                                 Some(_) => {} 
                             }
@@ -273,7 +273,7 @@ impl Board {
 
                             let (i,j) = (i as usize, j as usize) ;
                             match self.plateau[i][j] {
-                                None => {},
+                                None => if Some((i,j))==self.en_passant { tab[i][j]=true },
                                 Some(q) if q.joueur != joueur => tab[i][j] = true, //on peut juste se déplacer en mangeant sur la diag 
                                 Some(_) => {} 
                             }
