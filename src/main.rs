@@ -5,11 +5,15 @@ mod movement;
 mod interface;
 
 use std::io::{self, Write} ;
-use crate::board::{Piecetype, anti_j, board_init, from_fen, to_fen};
+use std::collections::HashMap;
+use crate::board::{Piecetype, anti_j, board_init, cle_position, from_fen, to_fen, perft_fen};
 use crate::interface::{demander_promotion, lire_coup};
 
 fn main() {
+
     let mut b = board_init();
+    let mut historique : HashMap<String, i32> = HashMap::new();
+    historique.insert(cle_position(b),1) ;
 
     loop {
         
@@ -62,18 +66,6 @@ fn main() {
                             } ;
                         
                         b.jouer(dep, arr, promotion).unwrap() ; //on joue le coup 
-                        
-                        if b.demi_coups>= 100 {
-                            b.affichage();
-                            println!("Nulle par règle des 50 coups !");
-                            break;
-                        }
-                        if b.materiel_insuffisant() {
-
-                            b.affichage();
-                            println!("Nulle par manque de matériel !") ;
-                            break;
-                        }
 
                         if !b.a_coup_legal() {
                         //On vérifie que l'autre joueur pourra encore jouer
@@ -95,6 +87,33 @@ fn main() {
                             }
                             
                             break;
+
+                        }
+
+                        if b.demi_coups>= 100 {
+                            b.affichage();
+                            println!("Nulle par règle des 50 coups !");
+                            break;
+                        }
+
+                        if b.materiel_insuffisant() {
+
+                            b.affichage();
+                            println!("Nulle par manque de matériel !") ;
+                            break;
+                        }
+
+
+                        if b.demi_coups == 0 { historique.clear(); }
+
+                        let n: &mut i32    = historique.entry(cle_position(b)).or_insert(0);
+                        *n +=1 ;
+                        
+                        if *n >=3 {
+                            
+                            b.affichage();
+                            println!("Nulle par répétition !");
+                            break;
                         }
                     }
 
@@ -103,6 +122,12 @@ fn main() {
     }
 }
 
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
 #[test]
 fn aller_retour() {
     
@@ -110,3 +135,17 @@ fn aller_retour() {
     
 }
 
+ #[test]
+    fn depart() {
+        let b = board_init();
+        assert_eq!(b.perft(1), 20);
+        assert_eq!(b.perft(2), 400);
+        assert_eq!(b.perft(3), 8902);}
+
+#[test]
+    fn kiwipete() {
+        let f = "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1";
+        assert_eq!(perft_fen(f, 1), 48);
+        assert_eq!(perft_fen(f, 2), 2039);
+    }
+}

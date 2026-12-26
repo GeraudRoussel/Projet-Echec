@@ -1,4 +1,4 @@
-use crate::board::{Board, Joueur::{self}, Piecetype::*, est_dans_plateau, somme_plateau_bool};
+use crate::board::{Board, Joueur::{self}, Piecetype::*, est_dans_plateau};
 
 
 
@@ -30,20 +30,6 @@ impl Board {
         }
          
     }
-
-    pub fn compte_coup_possible(&self, joueur : Joueur) {
-            let mut compteur= 0 ;
-            for i in 0..8 {
-                for j in 0..8 {
-                    if let Some(p) = self.plateau[i as usize][j as usize] {
-                        if p.joueur == joueur {
-                            compteur = compteur + somme_plateau_bool(self.coups_possibles((i as usize, j as usize)))
-                        }
-                    }
-                }
-            }
-            println!("Les {:?}s peuvent jouer {} coups !", joueur, compteur)
-        }
 
     pub fn glisser(&self, pos :(usize,usize), joueur : Joueur, direction : &[(i32, i32)]) -> [[bool;8];8] {
         let mut tab = [[false;8];8];
@@ -100,7 +86,6 @@ impl Board {
             tab 
         }
 
-
     pub fn coups_cav(&self, pos: (usize,usize), joueur : Joueur ) -> [[bool;8];8] {
             
         let mut tab = [[false ;8];8] ;
@@ -122,9 +107,9 @@ impl Board {
                 }
             }
 
-            tab}  // on renvoie les coups jouables
+            tab // on renvoie les coups jouables
+    } 
     
-
     pub fn coups_pion(&self, pos:(usize,usize), joueur : Joueur) -> [[bool;8];8] {
         let mut tab = [[false;8];8];
         

@@ -71,6 +71,11 @@ pub fn car_to_piece(ch : char) -> Result<Piecetype, &'static str>  {
     }
 }
 
+pub fn cle_position(b:Board)-> String {
+
+    to_fen(b).split_whitespace().take(4).collect::<Vec<&str>>().join(" ")
+
+}
 
 pub fn from_fen(fen : &str) -> Result<Board, &'static str> {
 
@@ -273,6 +278,8 @@ pub fn to_fen(board : Board) -> String {
     fen 
 }
 
+pub fn perft_fen(fen: &str, d: u32) -> u64 { from_fen(fen).unwrap().perft(d) }
+
 pub fn board_init() -> Board {
     
     let mut plateau = [[None;8];8];
@@ -300,6 +307,9 @@ pub fn board_init() -> Board {
     Board { coup : 0 ,is_playing : Joueur::Blanc, plateau, roques : roques_init(true), en_passant : None, demi_coups : 0 }
 } 
 
+pub fn est_dans_plateau((l,c):(i32,i32)) -> bool {
+    (0..8).contains(&l) && (0..8).contains(&c)
+}
 
 impl Board {
 
@@ -502,6 +512,33 @@ impl Board {
         Ok(())
     }
 
+    pub fn coups_legaux(&self) -> Vec<((usize,usize),(usize,usize))> {
+
+        let mut liste: Vec<((usize,usize),(usize,usize))> = Vec::new() ;
+
+        for l in 0..8 {
+            for c in 0..8 {
+
+                if let Some(p) = self.plateau[l][c] {
+                    if p.joueur == self.is_playing {
+
+                        for i in 0..8 {
+                            for j in 0..8 {
+
+                                if self.coup_legal((l,c),(i,j)).is_ok() {
+
+                                    liste.push(((l,c),(i,j)));
+                                }
+                            }
+                        }
+                    }
+                }
+
+            }
+        }
+        liste
+    }
+
     pub fn a_coup_legal(&self) -> bool {
         for l in 0..8 {
             for c in 0..8 {
@@ -594,22 +631,28 @@ impl Board {
     false 
     }
 
-}
+    pub fn perft(&self, profondeur : u32) -> u64 {
 
+        if profondeur == 0 {return 1}
+        let mut total =0;
+        let prom = [Piecetype::Cavalier,Piecetype::Dame,Piecetype::Fou,Piecetype::Tour];
+        for (dep,arr) in self.coups_legaux() {
 
-
-pub fn est_dans_plateau((l,c):(i32,i32)) -> bool {
-    (0..8).contains(&l) && (0..8).contains(&c)
-}
-
-pub fn somme_plateau_bool(tab:[[bool;8];8]) -> i32 {
-    let mut compteur = 0;
-    for i in 0..8 {
-        for j in 0..8 {
-            if tab[i as usize][j as usize]==true {
-                compteur = compteur+1
+            if self.est_promotion(dep, arr) {
+                
+                for promotion in prom {
+                    let mut copie = *self ;
+                    copie.jouer(dep, arr, promotion).unwrap() ;
+                    total+= copie.perft(profondeur-1) ;
+                }
+            }
+            else {
+                let mut copie = *self ;
+                    copie.jouer(dep, arr, Piecetype::Dame).unwrap() ;
+                    total+= copie.perft(profondeur-1) ;
             }
         }
+    total
     }
-    compteur
+
 }
