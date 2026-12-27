@@ -502,11 +502,7 @@ impl Board {
             //on vérifie la faisabilité du coup
         }
 
-
-        let mut copie= *self; 
-        copie.deplacement(dep, arr, Piecetype::Dame) ;
-
-        if copie.est_en_echec(p.joueur) {return Err("Le roi se trouverait en échec !")}
+        if self.laisse_roi_en_echec(dep, arr, p.joueur) {return Err("Le roi se trouverait en échec !")}
         // on vérifie que le roi n'est pas en échec
 
         Ok(())
@@ -522,15 +518,29 @@ impl Board {
                 if let Some(p) = self.plateau[l][c] {
                     if p.joueur == self.is_playing {
 
+                        let tab = self.coups_possibles((l,c)) ;
+
                         for i in 0..8 {
                             for j in 0..8 {
 
-                                if self.coup_legal((l,c),(i,j)).is_ok() {
-
-                                    liste.push(((l,c),(i,j)));
+                                if tab[i][j] && !self.laisse_roi_en_echec((l,c),(i,j), p.joueur) {
+                                    liste.push(((l,c),(i,j)))
                                 }
                             }
                         }
+
+                        if p.piece == Piecetype::Roi && c == 4 && (l==0 || l==7){ //on ajoute les roques
+
+                            for c_ in [2,6] {
+
+                                if self.coup_legal((l,c), (l,c_)).is_ok() {
+                                    
+                                    liste.push(((l,c),(l,c_)))
+                                }
+                            }
+
+                        }
+                        
                     }
                 }
 
@@ -588,6 +598,12 @@ impl Board {
             }
         }
     false 
+    }
+
+    pub fn laisse_roi_en_echec(&self, dep  :(usize,usize),arr : (usize,usize),joueur : Joueur) -> bool {
+        let mut copie = *self ;
+        copie.deplacement(dep, arr, Piecetype::Dame);
+        copie.est_en_echec(joueur)
     }
 
     pub fn materiel_insuffisant(&self) -> bool {
