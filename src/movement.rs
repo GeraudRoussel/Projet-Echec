@@ -1,4 +1,4 @@
-use crate::board::{Board, Joueur::{self}, Piecetype::*, est_dans_plateau};
+use crate::board::{Board, Joueur::{self}, Piecetype::*, anti_j, est_dans_plateau};
 
 
 
@@ -109,165 +109,84 @@ impl Board {
 
             tab // on renvoie les coups jouables
     } 
-    
-    pub fn coups_pion(&self, pos:(usize,usize), joueur : Joueur) -> [[bool;8];8] {
-        let mut tab = [[false;8];8];
+           
+    pub fn coups_pion(&self,pos:(usize,usize), joueur : Joueur) -> [[bool;8];8] {
         
-        // on vérifie la couleur de la pièce 
-            if joueur == Joueur::Blanc {
+        let l_dep = if joueur== Joueur::Blanc {1} else {6} ;
+        let dir:i32 = if joueur== Joueur::Blanc {1} else {-1} ;
+        let mut tab = [[false;8];8] ; 
+
+
+        //on gère d'abord de face
+        let l = (pos.0 as i32) +dir;
+        let c = pos.1 as i32 ;
+
+        if est_dans_plateau((l,c)) {
+
+            match self.plateau[l as usize][c as usize] {
                 
-                //on regarde où se situe le pion pour savoir si c'est son premier cpup et on initialise les coups possibles 
-                if pos.0 == 1 {
+                None => {//Vide on peut avancer
+                    
+                    tab[l as usize][c as usize] = true ;
+                    
+                    if l_dep == pos.0 {//double coup ?
+                        
+                        let l = l+ dir ;
 
-                    let face = [(pos.0 as i32 +1,pos.1 as i32),(pos.0 as i32+2,pos.1 as i32)] ;
-                    let diag = [(pos.0 as i32+1,pos.1 as i32+1),(pos.0 as i32 +1,pos.1 as i32-1)];
+                        if est_dans_plateau((l,c)) {
 
-                    let (l,c) = face[0];
-                    if est_dans_plateau((l,c)) {
-
-                            let (l,c) = (l as usize, c as usize) ;
-                            match self.plateau[l][c] {
-
-                                // cascade pour voir si on peut joueur deux cases devant 
-                                None => {
-                                    tab[l][c] = true ; 
-
-                                    let (l,c) = face[1];
-                                    if est_dans_plateau((l,c)) {
-
-                                        let (l,c) = (l as usize, c as usize) ;
-                                        match self.plateau[l][c] {
-                                            None => tab[l][c] = true ,
-                                            Some(_) => {} //on peut pas manger de face
-                                        }
-                                    }
+                            match self.plateau[l as usize][c as usize] {
+                                
+                                None => {//Vide on peut avancer    
+                                    tab[l as usize][c as usize] = true ;                               
                                 }
-                                //on peut pas manger de face
-                                Some(_) => {} 
+                                Some(_) => {//on peut pas avancer si la case n'est pas vide
+                                }
+
+
                             }
-                        }
-                    
 
-                    for (i,j) in diag { // puis sur la diagonale 
 
-                        if est_dans_plateau((i,j)) {
-
-                            let (i,j) = (i as usize, j as usize) ;
-                            match self.plateau[i][j] {
-                                None => if Some((i,j))==self.en_passant { tab[i][j]=true },
-                                Some(q) if q.joueur != joueur => tab[i][j] = true, //on peut juste se déplacer en mangeant sur la diag 
-                                Some(_) => {} 
-                            }
                         }
                     }
+                } 
+                Some(_) => {//on peut pas avancer si la case n'est pas vide
                 }
-                else {
 
-                    let (l,c) = (pos.0 as i32 +1 , pos.1 as i32);
-                    let diag = [(pos.0 as i32+1,pos.1 as i32+1),(pos.0 as i32 +1,pos.1 as i32-1)];
-                    
-                    // d'abord de face 
-                    if est_dans_plateau((l,c)) {
+            }
+        }
 
-                        let (l,c)=(l as usize, c as usize) ;
-                        match self.plateau[l][c] {
-                            None => tab[l][c]=true ,
-                            Some(_) => {}
+        //on gère maintenant la diag
+        let l = (pos.0 as i32) + dir ;
+
+        for d in [1,-1] {
+
+            let c =(pos.1 as i32)+ d ;
+
+            if est_dans_plateau((l, c)) {
+
+                match self.plateau[l as usize][c as usize] {
+
+                    None => {
+
+                        if Some((l as usize,c as usize))==self.en_passant {
+
+                            tab[l as usize][c as usize] = true ;
+
                         }
                     }
-                    for (i,j) in diag { // puis sur la diagonale 
+                    Some(p) if p.joueur == anti_j(joueur) => {
 
-                        if est_dans_plateau((i,j)) {
-
-                            let (i,j) = (i as usize, j as usize) ;
-                            match self.plateau[i][j] {
-                                None => if Some((i,j))==self.en_passant { tab[i][j]=true },
-                                Some(q) if q.joueur != joueur => tab[i][j] = true, //on peut juste se déplacer en mangeant sur la diag 
-                                Some(_) => {} 
-                            }
-                        }
+                        tab[l as usize][c as usize] = true ;
                     }
+                    Some(_) => {}
                 }
             }
-            else {
-                //on regarde où se situe le pion pour savoir si c'est son premier cpup et on initialise les coups possibles 
-                if pos.0 == 6 {
+        }
+    tab
+    }
 
-                    let face = [(pos.0 as i32-1,pos.1 as i32),(pos.0 as i32-2,pos.1 as i32)] ;
-                    let diag = [(pos.0 as i32-1,pos.1 as i32 +1),(pos.0 as i32-1,pos.1 as i32 -1)];
 
-                    let (l,c) = face[0];
-                    if est_dans_plateau((l,c)) {
-
-                            let (l,c) = (l as usize, c as usize) ;
-                            match self.plateau[l][c] {
-
-                                // cascade pour voir si on peut joueur deux cases devant 
-                                None => {
-                                    tab[l][c] = true ; 
-
-                                    let (l,c) = face[1];
-                                    if est_dans_plateau((l,c)) {
-
-                                        let (l,c) = (l as usize, c as usize) ;
-                                        match self.plateau[l][c] {
-                                            None => tab[l][c] = true ,
-                                            Some(_) => {} //on peut pas manger de face
-                                        }
-                                    }
-                                }
-                                //on peut pas manger de face
-                                Some(_) => {} 
-                            }
-                        }
-                    
-
-                    for (i,j) in diag { // puis sur la diagonale 
-
-                        if est_dans_plateau((i,j)) {
-
-                            let (i,j) = (i as usize, j as usize) ;
-                            match self.plateau[i][j] {
-                                None => if Some((i,j))==self.en_passant { tab[i][j]=true },
-                                Some(q) if q.joueur != joueur => tab[i][j] = true, //on peut juste se déplacer en mangeant sur la diag 
-                                Some(_) => {} 
-                            }
-                        }
-                    }
-                }
-                else {
-
-                    let (l,c) = (pos.0 as i32 -1 , pos.1 as i32);
-                    let diag = [(pos.0 as i32-1,pos.1 as i32 +1),(pos.0 as i32-1,pos.1 as i32 -1)];
-
-                
-                    if est_dans_plateau((l,c)) {
-
-                            let (l,c) = (l as usize, c as usize) ;
-
-                            match self.plateau[l][c] {
-                                None => tab[l][c] = true,
-                                //on peut pas manger de face
-                                Some(_) => {} 
-                            }
-                        }
-
-                    for (i,j) in diag { // puis sur la diagonale 
-
-                        if est_dans_plateau((i,j)) {
-
-                            let (i,j) = (i as usize, j as usize) ;
-                            match self.plateau[i][j] {
-                                None => if Some((i,j))==self.en_passant { tab[i][j]=true },
-                                Some(q) if q.joueur != joueur => tab[i][j] = true, //on peut juste se déplacer en mangeant sur la diag 
-                                Some(_) => {} 
-                            }
-                        }
-                    }
-                }
-            }
-                tab}
-            
 }
     
     
