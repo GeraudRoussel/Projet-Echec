@@ -6,14 +6,15 @@ mod interface;
 
 use std::io::{self, Write} ;
 use std::collections::HashMap;
-use crate::board::{Piecetype, anti_j, board_init, cle_position, from_fen, to_fen, perft_fen};
-use crate::interface::{demander_promotion, lire_coup};
+use crate::board::{Board, Piecetype, anti_j, board_init, cle_position, from_fen, to_fen, perft_fen};
+use crate::interface::{couple_to_str, demander_promotion, lire_coup};
 
 fn main() {
 
     let mut b = board_init();
     let mut historique : HashMap<String, i32> = HashMap::new();
     historique.insert(cle_position(b),1) ;
+    let mut memoire : Vec<Board> = Vec::new() ;
 
     loop {
         
@@ -33,6 +34,67 @@ fn main() {
         }
 
         if s.trim() == "quit" { break; } //Commande de sortie de jeu
+
+        if s.trim() == "fen" {println!("{}",to_fen(b)); continue;}  //Commande de récupération du fen de la position
+
+        if s.trim() == "load" {
+
+            println!("Ecrivez votre FEN ici") ;
+            print!(">");
+            io::stdout().flush().unwrap() ;
+
+            let mut fen = String::new() ;
+
+            match io::stdin().read_line(&mut fen) {
+                Ok(0) => break,
+                Ok(_) => {},
+                Err(e) => {eprintln!(" Mauvaise input : {e} "); break;}
+            }
+
+            match from_fen(fen.trim()) {
+
+                Ok(new) => {
+                    b = new ;
+                    memoire.clear();
+                    historique.clear();
+                    historique.insert(cle_position(b), 1);
+                }
+                Err(msg) => println!("{}",msg)
+            }
+            continue;
+        }
+
+        if s.trim() == "undo" {
+                let Some(undo) = memoire.pop() else {println!("On ne peut pas revenir au coup d'avant dès le premier coup !"); continue} ;
+                if let Some(n) = historique.get_mut(&cle_position(b)) {
+                    *n -=1 ;
+                    if *n ==0 {historique.remove(&cle_position(b));}
+                }
+                b = undo ;
+                continue;
+        }
+        
+        if s.trim() == "moves" {
+
+            let mut liste : Vec<String> = Vec::new();
+            let coups = b.coups_legaux();
+            
+            for (dep,arr) in coups {
+
+                let mut c = String::new() ;
+                let Ok(prem) = couple_to_str(dep) else {continue } ;
+                let Ok(sec) = couple_to_str(arr) else {continue } ;
+
+                c.push_str(&prem);
+                c.push(' ');
+                c.push_str(&sec);
+                
+                liste.push(c);
+
+            }
+            println!("{} coup : {} ", liste.len(), liste.join(" / "));
+            continue ;
+        }
 
         match lire_coup(&s) {
             
@@ -65,6 +127,8 @@ fn main() {
                                 Piecetype::Dame
                             } ;
                         
+                        memoire.push(b);
+
                         b.jouer(dep, arr, promotion).unwrap() ; //on joue le coup 
 
                         if !b.a_coup_legal() {
@@ -103,9 +167,6 @@ fn main() {
                             break;
                         }
 
-
-                        if b.demi_coups == 0 { historique.clear(); }
-
                         let n: &mut i32    = historique.entry(cle_position(b)).or_insert(0);
                         *n +=1 ;
                         
@@ -116,9 +177,9 @@ fn main() {
                             break;
                         }
                     }
-
                 }
         }
+
     }
 }
 
