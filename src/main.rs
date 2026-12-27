@@ -3,6 +3,7 @@ mod board ;
 mod affichage;
 mod movement;
 mod interface;
+mod adversaire;
 
 use std::io::{self, Write} ;
 use std::collections::HashMap;
@@ -131,51 +132,8 @@ fn main() {
 
                         b.jouer(dep, arr, promotion).unwrap() ; //on joue le coup 
 
-                        if !b.a_coup_legal() {
-                        //On vérifie que l'autre joueur pourra encore jouer
+                        if b.apres_coup(&mut historique) {break}
 
-                            if b.est_en_echec(b.is_playing) {
-                            // si l'adversaire ne peut plus jouer et est en échec :c'est finie !
-
-                                b.affichage();
-                                println!("Échec et mat ! Victoire des {:?}", anti_j(b.is_playing));
-                            
-                            }
-                            
-                            else {
-                            // Sinon c'est qu'on est en position NULLE 
-
-                                b.affichage();
-                                println!("Pat : partie nulle.");
-                            
-                            }
-                            
-                            break;
-
-                        }
-
-                        if b.demi_coups>= 100 {
-                            b.affichage();
-                            println!("Nulle par règle des 50 coups !");
-                            break;
-                        }
-
-                        if b.materiel_insuffisant() {
-
-                            b.affichage();
-                            println!("Nulle par manque de matériel !") ;
-                            break;
-                        }
-
-                        let n: &mut i32    = historique.entry(cle_position(b)).or_insert(0);
-                        *n +=1 ;
-                        
-                        if *n >=3 {
-                            
-                            b.affichage();
-                            println!("Nulle par répétition !");
-                            break;
-                        }
                     }
                 }
         }

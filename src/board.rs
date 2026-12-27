@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use crate::{affichage::symbole, interface::{couple_to_str, str_to_couple}};
 
 #[derive(Debug,Clone,Copy,PartialEq)]
@@ -434,6 +436,57 @@ impl Board {
             }
         }  
     }
+
+    pub fn apres_coup(&self, historique :&mut HashMap<String, i32>) -> bool {
+        if !self.a_coup_legal() {
+                        //On vérifie que l'autre joueur pourra encore jouer
+
+                            if self.est_en_echec(self.is_playing) {
+                            // si l'adversaire ne peut plus jouer et est en échec :c'est finie !
+
+                                self.affichage();
+                                println!("Échec et mat ! Victoire des {:?}", anti_j(self.is_playing));
+                            
+                            }
+                            
+                            else {
+                            // Sinon c'est qu'on est en position NULLE 
+
+                                self.affichage();
+                                println!("Pat : partie nulle.");
+                            
+                            }
+                            
+                            return true
+
+                        }
+
+                        if self.demi_coups>= 100 {
+                            self.affichage();
+                            println!("Nulle par règle des 50 coups !");
+                            return true
+                        }
+
+                        if self.materiel_insuffisant() {
+
+                            self.affichage();
+                            println!("Nulle par manque de matériel !") ;
+                            return true
+                            
+                        }
+
+                        let n: &mut i32    = historique.entry(cle_position(*self)).or_insert(0);
+                        *n +=1 ;
+                        
+                        if *n >=3 {
+                            
+                            self.affichage();
+                            println!("Nulle par répétition !");
+                            return true
+                        }
+            false
+        }
+                
 
     pub fn verifier_roque(&self, joueur : Joueur, petit : bool) -> Result<(), &'static str> {
 
