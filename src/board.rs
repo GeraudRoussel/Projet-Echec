@@ -454,7 +454,7 @@ impl Board {
             if self.est_en_echec(self.is_playing) {
             // si l'adversaire ne peut plus jouer et est en échec :c'est finie !
                 
-                return Some(Fin::Mat(self.is_playing))
+                return Some(Fin::Mat(anti_j(self.is_playing)))
             
             }
             
