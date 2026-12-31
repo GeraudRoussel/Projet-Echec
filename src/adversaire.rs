@@ -1,4 +1,4 @@
-use crate::{adversaire::HValue::{NegInf, PosInf}, board::{Board, Fin, Joueur, Piecetype, board_init, cle_position}};
+use crate::board::{Board, Fin, Joueur, Piecetype, board_init, cle_position};
 use rand::prelude::* ;
 use std::collections::HashMap;
 
@@ -52,6 +52,15 @@ pub fn piece_value(piece : Piecetype) -> i32 {
         Piecetype::Roi => 10000,
         Piecetype::Pion =>  10,
     }
+}
+
+pub fn hmax(i: HValue,j: HValue) -> HValue {
+    if i>= j {i}
+    else {j}
+}
+pub fn hmin(i : HValue, j: HValue) -> HValue {
+    if i>j {j}
+    else {i}
 }
 
 
@@ -185,7 +194,7 @@ impl Board {
         score
     }
 
-    pub fn min_max(&self, profondeur : i32, max : bool) ->(HValue,Option<((usize,usize),(usize,usize))>) {
+    pub fn min_max(&self, profondeur : i32, alpha : &mut HValue, beta : &mut HValue, max : bool) ->(HValue,Option<((usize,usize),(usize,usize))>) {
         
         let coups = self.coups_legaux() ;
         
@@ -220,12 +229,21 @@ impl Board {
                 let mut copie = *self ;
                 copie.jouer(dep, arr, Piecetype::Dame).unwrap() ;
 
-                let (s,_ ) = copie.min_max(profondeur-1,!max) ;
+                let (s,_ ) = copie.min_max(profondeur-1,alpha,beta, !max) ;
 
                 if s > meilleur_score {
 
                     meilleur_score = s ;
                     meilleur_coup  = Some((dep,arr)) ;
+
+                }
+
+                *alpha = hmax(*alpha , meilleur_score) ;
+
+                if *alpha>= *beta {
+
+                    break 
+
                 }
 
             }
@@ -245,12 +263,21 @@ impl Board {
                 let mut copie = *self ;
                 copie.jouer(dep, arr, Piecetype::Dame).unwrap() ;
 
-                let (s,_ ) = copie.min_max(profondeur-1, !max) ;
+                let (s,_ ) = copie.min_max(profondeur-1,alpha,beta, !max) ;
 
                 if s < meilleur_score {
 
                     meilleur_score = s ;
                     meilleur_coup  = Some((dep,arr)) ;
+                    
+                }
+
+                *beta = hmin(*beta, meilleur_score);
+
+                if *alpha >= *beta {
+
+                    break;
+
                 }
 
             }
