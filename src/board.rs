@@ -654,27 +654,7 @@ impl Board {
     }
 
     pub fn a_coup_legal(&self) -> bool {
-        for l in 0..8 {
-            for c in 0..8 {
-                
-                if let Some(p) = self.plateau[l][c] {                
-                    if p.joueur == self.is_playing {
-                        let coup = self.coups_possibles((l,c)) ;
-
-                        for i in 0..8 {
-                            for j in 0..8 {
-                                
-                                if coup[i][j] && self.coup_legal((l,c), (i,j)).is_ok() {
-                                    return true
-                                }
-                            }
-                        }
-                    
-                    }
-                }
-            }
-        }
-        false 
+        !self.coups_legaux().is_empty()
     } 
 
     pub fn trouver_roi(&self, joueur : Joueur) -> Result<(usize,usize), &'static str> {

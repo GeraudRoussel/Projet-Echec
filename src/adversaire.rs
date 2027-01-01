@@ -1,6 +1,10 @@
 use crate::board::{Board, Fin, Joueur, Piecetype, board_init, cle_position};
 use rand::prelude::* ;
 use std::collections::HashMap;
+use std::sync::LazyLock;
+
+static INIT : LazyLock<Board> = LazyLock::new(|| board_init());
+
 
 pub fn promotion_random() -> Piecetype {
 
@@ -81,20 +85,6 @@ impl Board {
     pub fn heuristique(&self)-> HValue {
 
         let mut eval =0;
-
-        let coups_vides = !self.a_coup_legal();
-        
-        if coups_vides {
-            if self.est_en_echec(self.is_playing) {
-                // le camp au trait est mat : l'autre gagne
-                    match self.is_playing {
-                        Joueur::Blanc => return HValue::NegInf,
-                        Joueur::Noir => return HValue::PosInf,
-            }
-        } else {
-            return HValue::H(0) // pat
-        };
-        }
         
         if self.demi_coups >= 100 || self.materiel_insuffisant() {
             return HValue::H(0);
@@ -167,7 +157,7 @@ impl Board {
     pub fn score_developpement(&self) -> i32 {// on bonifie le développement (assez basique pour le moment mdr)
 
         let mut score = 0;
-        let b = board_init();
+        let b = &INIT;
         let a_developper = [(0,1),(0,2),(0,5),(0,6),(1,1),(1,2),(1,3),(1,4),(1,5),(1,6),
                                                   (7,1),(7,2),(7,5),(7,6),(6,1),(6,2),(6,3),(6,4),(6,5),(6,6)] ;
 
@@ -194,9 +184,9 @@ impl Board {
         score
     }
 
-    pub fn min_max(&self, profondeur : i32, alpha : &mut HValue, beta : &mut HValue, max : bool) ->(HValue,Option<((usize,usize),(usize,usize))>) {
+    pub fn min_max(&self, profondeur : i32, mut alpha :  HValue, mut beta :  HValue, max : bool) ->(HValue,Option<((usize,usize),(usize,usize))>) {
         
-        let coups = self.coups_legaux() ;
+        let mut coups = self.coups_legaux() ;
         
         if  coups.is_empty() {
 
@@ -204,8 +194,8 @@ impl Board {
                  
                  match self.is_playing {
 
-                    Joueur::Blanc => return (HValue::NegInf, None),
-                    Joueur::Noir => return (HValue::PosInf, None)
+                    Joueur::Blanc => return (HValue::H(-100000-profondeur), None),
+                    Joueur::Noir => return (HValue::H(100000+profondeur), None)
                  }
             }
             return (HValue::H(0),None) // Pat
@@ -217,6 +207,8 @@ impl Board {
             return (self.heuristique(), None) ;
         
         }
+
+        coups = tri_coup(*self, coups) ;
 
         if max {
 
@@ -238,9 +230,9 @@ impl Board {
 
                 }
 
-                *alpha = hmax(*alpha , meilleur_score) ;
+                alpha = hmax(alpha , meilleur_score) ;
 
-                if *alpha>= *beta {
+                if alpha>= beta {
 
                     break 
 
@@ -272,9 +264,9 @@ impl Board {
                     
                 }
 
-                *beta = hmin(*beta, meilleur_score);
+                beta = hmin(beta, meilleur_score);
 
-                if *alpha >= *beta {
+                if alpha >= beta {
 
                     break;
 
@@ -285,6 +277,40 @@ impl Board {
             return (meilleur_score,meilleur_coup)
 
         }
+    }
+
+}
+
+pub fn tri_coup(b: Board, mut coup : Vec<((usize,usize),(usize,usize))>) -> Vec<((usize,usize),(usize,usize))> {//objectif : trier coup dans
+    // min max pour améliorer l'élagage 
+    let l = coup.len() ;
+
+    for i in 0..l {
+        for j in (i+1)..l {
+
+            let prem = priorite_coup(b, coup[i].0,coup[i].1);
+            let sec = priorite_coup(b, coup[j].0,coup[j].1);
+
+            if prem > sec { 
+                
+                let stock = coup[i] ;
+                coup[i] = coup[j] ;
+                coup[j] = stock ;
+            }
+
+
+        }
+    }
+
+    coup
+
+}
+
+pub fn priorite_coup(b : Board, dep: (usize,usize), arr : (usize,usize)) -> HValue {
+
+    match (b.plateau[dep.0][dep.1],b.plateau[arr.0][arr.1]) {
+        (Some(p),Some(q)) => HValue::H(piece_value(p.piece)-piece_value(q.piece)),
+        _ => HValue::H(0)
     }
 
 }

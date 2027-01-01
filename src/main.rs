@@ -125,32 +125,38 @@ fn main() {
         if s.trim() == "ordi minmax" {
 
             let mut max = true;
-            let mut alpha = HValue::NegInf ;
-            let mut beta = HValue::PosInf;
+            let alpha = HValue::NegInf ;
+            let beta = HValue::PosInf;
 
             if b.is_playing == Joueur::Noir { max = false}
 
-            let (_,Some((dep,arr))) = b.min_max(3,&mut alpha,&mut beta,max) else { continue} ;
-            memoire.push(b);
-            b.jouer(dep, arr, promotion_random()).unwrap() ;
-            
-            if let Some(fin) = b.etat_fin(&mut historique) {
-            
-                b.affichage();
-            
-                match fin {
-                    Fin::Mat(g) => println!("Échec et mat ! Victoire des {:?}", g),
-                    Fin::Pat => println!("Pat : partie nulle."),
-                    Fin::CinquanteCoups => println!("Nulle par règle des 50 coups !"),
-                    Fin::Materiel => println!("Nulle par manque de matériel !"),
-                    Fin::Repetition => println!("Nulle par répétition !"),
+            if let (_,Some((dep,arr))) = b.min_max(4, alpha, beta, max) {
+                
+                memoire.push(b);
+                b.jouer(dep, arr, Piecetype::Dame).unwrap() ;
+                
+                
+                
+                if let Some(fin) = b.etat_fin(&mut historique) {
+                
+                    b.affichage();
+                
+                    match fin {
+                        Fin::Mat(g) => println!("Échec et mat ! Victoire des {:?}", g),
+                        Fin::Pat => println!("Pat : partie nulle."),
+                        Fin::CinquanteCoups => println!("Nulle par règle des 50 coups !"),
+                        Fin::Materiel => println!("Nulle par manque de matériel !"),
+                        Fin::Repetition => println!("Nulle par répétition !"),
+                    }
+                
+                    break;
                 }
-            
-                break;
+            continue;
             }
-            continue 
-
+            continue ;
+            
         }
+
 
         match lire_coup(&s) {
             
